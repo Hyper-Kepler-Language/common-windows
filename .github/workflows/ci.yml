@@ -19,7 +19,7 @@ jobs:
       - name: Install hkl
         shell: pwsh
         run: |
-          irm https://hyper-kepler-language.github.io/install.ps1 | iex
+          irm https://hkl.sh/install.ps1 | iex
           Add-Content $env:GITHUB_PATH (Join-Path $env:LOCALAPPDATA 'hkl\bin')
 
       - name: Check
