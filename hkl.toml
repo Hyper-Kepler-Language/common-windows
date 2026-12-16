@@ -1,0 +1,6 @@
+[package]
+name = "windows"
+version = "0.1.0"
+
+[link]
+libraries = ["kernel32", "user32", "advapi32"]

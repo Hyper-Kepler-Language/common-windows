@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # A new release of hkl: the package is built with it.
+  repository_dispatch:
+    types: [release]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    name: windows-x64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install hkl
+        shell: pwsh
+        run: |
+          irm https://hyper-kepler-language.github.io/install.ps1 | iex
+          Add-Content $env:GITHUB_PATH (Join-Path $env:LOCALAPPDATA 'hkl\bin')
+
+      - name: Check
+        shell: bash
+        run: hklc check lib.hkl
+
+      - name: Run the example
+        shell: bash
+        working-directory: examples/system
+        run: hklc run main.hkl

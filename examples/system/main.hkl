@@ -1,0 +1,51 @@
+// Prints what Windows says about this computer, opens a window for a second and a
+// half, and with any argument shows a message box too.
+
+import std::env;
+import std::io;
+import std::list;
+import std::string;
+import windows;
+
+int main() {
+    println(ref format "process:  {process_id()}");
+    println(ref format "uptime:   {tick_count() / 1000} seconds");
+    switch by computer_name() {
+        ok name => { println(ref format "computer: {name}"); }
+        error failed => { println(ref format "computer: {failed.message}"); }
+    }
+    switch by user_name() {
+        ok name => { println(ref format "user:     {name}"); }
+        error failed => { println(ref format "user:     {failed.message}"); }
+    }
+    switch by environment_variable("OS") {
+        ok some value => { println(ref format "OS:       {value}"); }
+        ok none => { println("OS:       not set"); }
+        error failed => { println(ref format "OS:       {failed.message}"); }
+    }
+    switch by environment_variable("HKL_SURELY_NOT_SET") {
+        ok some value => { println(ref format "missing:  set to {value}"); }
+        ok none => { println("missing:  not set"); }
+        error failed => { println(ref format "missing:  {failed.message}"); }
+    }
+    println(ref format "error 5:  {error_of(5).message}");
+
+    switch by new Window("hkl and Windows", 480, 320) {
+        ok window => {
+            uint64 start = tick_count();
+            while (ref window).process_messages() && tick_count() - start < 1500 {
+                sleep(15);
+            }
+            println(ref format "window:   open for {tick_count() - start} ms, closed by the user: {!(ref window).is_open()}");
+        }
+        error failed => { println(ref format "window:   {failed.message}"); }
+    }
+
+    if (ref args()).len() > 1 {
+        switch by message_box("hkl", "Hello from hkl.", MessageIcon::Information) {
+            ok => {}
+            error failed => { println(ref format "message box: {failed.message}"); }
+        }
+    }
+    return 0;
+}
